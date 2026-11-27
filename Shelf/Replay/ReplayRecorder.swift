@@ -79,12 +79,15 @@ final class ReplayRecorder: NSObject, SCStreamOutput, SCStreamDelegate, @uncheck
         let writeQueue = DispatchQueue(label: "dev.rod.shelf.replay.write")
         await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
             var index = 0
+            var finished = false
             input.requestMediaDataWhenReady(on: writeQueue) {
+                guard !finished else { return }
                 while input.isReadyForMoreMediaData, index < snapshot.count {
                     input.append(snapshot[index])
                     index += 1
                 }
                 if index == snapshot.count {
+                    finished = true
                     input.markAsFinished()
                     done.resume()
                 }
